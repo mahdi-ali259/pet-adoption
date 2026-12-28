@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { MailRounded, Phone, LocationPin } from "@mui/icons-material";
 import ContactBanner from "../assets/ContactBanner.webp";
 
@@ -8,7 +9,9 @@ const Contact = () => {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleSubmit = (event) => {
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!fullName.trim() || !email.trim() || !subject.trim() || !message.trim()) {
@@ -16,13 +19,24 @@ const Contact = () => {
       return;
     }
 
-    const contact = { fullName, email, subject, message };
-    alert(JSON.stringify(contact, null, 2));
+    setIsSending(true);
+    try {
+      const response = await axios.post("http://localhost:5001/contact", {
+        full_name: fullName.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim()
+      });
 
-    setFullName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
+      alert(response.data.message);
+      setFullName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not send your message.");
+    }
+    setIsSending(false);
   };
 
   return (
@@ -169,6 +183,7 @@ const Contact = () => {
                   <button
                     type="submit"
                     className="btn btn-main"
+                    disabled={isSending}
                   >
                     Send Message
                   </button>
