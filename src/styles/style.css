@@ -384,7 +384,7 @@ h2 {
 .login-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 4px 0 24px; font-size: 15px; }
 .login-remember { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; cursor: pointer; }
 .login-remember input { width: 16px; height: 16px; accent-color: #4a90e2; }
-.login-demo-note { text-align: center; color: #657084; font-size: 12px; margin: 12px 0 0; }
+.login-message { text-align: center; color: var(--accent-color); font-size: 15px; margin: 12px 0 0; }
 .login-divider { display: flex; align-items: center; gap: 18px; color: #717c8e; margin: 25px 0; }
 .login-divider::before, .login-divider::after { content: ""; height: 1px; background: #d2d7e0; flex: 1; }
 .login-google { display: flex; align-items: center; justify-content: center; gap: 13px; border: 2px solid #d2d7e0; background: white; color: #404c60; box-shadow: 0 2px 3px rgba(0,0,0,0.1); border-radius: 18px; padding: 10px 28px; min-height: 50px; font-size: 16px; line-height: 1.5; max-width: 100%; width: 100%; font-weight: 700; }

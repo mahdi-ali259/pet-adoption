@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -14,7 +15,7 @@ import "./styles/style.css";
 
 const App = () => {
   const [addedPets, setAddedPets] = useState([]);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
   const [requestedPetId, setRequestedPetId] = useState(null);
   const [favourites, setFavourites] = useState([]);
   const [isFavouritesOpen, setIsFavouritesOpen] = useState(false);
@@ -37,8 +38,22 @@ const App = () => {
     setRequestedPetId(null);
   };
 
-  const handleLogin = () => {
-    setIsLoggedIn(true);
+  const handleLogout = async () => {
+    try {
+      await axios.post("http://localhost:5001/logout", {}, { withCredentials: true });
+    } catch (error) {
+      // A 401 means the server session has already ended.
+      if (error.response?.status !== 401) {
+        alert(error.response?.data?.message || "Could not log out. Please try again.");
+        return;
+      }
+    }
+
+    setUser(null);
+    setAddedPets([]);
+    setRequestedPetId(null);
+    setFavourites([]);
+    setIsFavouritesOpen(false);
   };
 
   const handleAddPet = (pet) => {
@@ -51,10 +66,12 @@ const App = () => {
   return (
     <div className="d-flex flex-column min-vh-100">
       <BrowserRouter>
-        {isLoggedIn ? (
+        {user ? (
           <>
             <ScrollToTop />
             <Navbar
+              user={user}
+              onLogout={handleLogout}
               favouritesCount={favourites.length}
               isFavouritesOpen={isFavouritesOpen}
               onOpenFavourites={() => setIsFavouritesOpen(true)}
@@ -90,7 +107,7 @@ const App = () => {
             />
           </>
         ) : (
-          <Login onLogin={handleLogin} />
+          <Login onLogin={setUser} />
         )}
       </BrowserRouter>
     </div>

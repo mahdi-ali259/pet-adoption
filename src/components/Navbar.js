@@ -1,7 +1,7 @@
 import { FavoriteBorder, Menu } from "@mui/icons-material";
 import { Link, NavLink } from "react-router-dom";
 
-const Navbar = ({ favouritesCount, isFavouritesOpen, onOpenFavourites }) => {
+const Navbar = ({ user, onLogout, favouritesCount, isFavouritesOpen, onOpenFavourites }) => {
   return (
     <nav className="navbar navbar-expand-md custom-navbar sticky-top">
       <div className="container">
@@ -62,6 +62,12 @@ const Navbar = ({ favouritesCount, isFavouritesOpen, onOpenFavourites }) => {
               </NavLink>
             </li>
 
+            <li className="nav-item">
+              <button type="button" className="nav-link" onClick={onLogout}
+                aria-label={`Logout ${user.full_name}`}>
+                Logout
+              </button>
+            </li>
           </ul>
 
         </div>
