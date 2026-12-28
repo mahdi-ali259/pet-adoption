@@ -111,6 +111,8 @@ const App = () => {
                 <Route path="/about" element={<About />} />
                 <Route path="/pets" element={
                   <Pets
+                    user={user}
+                    onPetsChanged={getPets}
                     favourites={favourites}
                     onToggleFavourite={handleToggleFavourite}
                     pets={pets}

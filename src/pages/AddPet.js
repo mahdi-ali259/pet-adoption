@@ -3,26 +3,31 @@ import axios from "axios";
 import { EditNote, AddPhotoAlternate, Pets } from "@mui/icons-material";
 import AddPetBanner from "../assets/AddPetBanner.webp";
 
-const AddPet = ({ onAddPet }) => {
+const AddPet = ({ onAddPet, editingPet, onSaved, onCancel }) => {
+  const isEditing = Boolean(editingPet);
 
-  const [petName, setPetName] = useState("");
-  const [petType, setPetType] = useState("dog");
-  const [age, setAge] = useState("");
-  const [gender, setGender] = useState("");
-  const [location, setLocation] = useState("");
-  const [breed, setBreed] = useState("");
-  const [shortDescription, setShortDescription] = useState("");
+  const [petName, setPetName] = useState(editingPet?.name || "");
+  const [petType, setPetType] = useState(editingPet?.type || "dog");
+  const [age, setAge] = useState(editingPet?.age || "");
+  const [gender, setGender] = useState(editingPet?.gender || "");
+  const [location, setLocation] = useState(editingPet?.location || "");
+  const [breed, setBreed] = useState(editingPet?.breed || "");
+  const [shortDescription, setShortDescription] = useState(editingPet?.short_description || "");
   const [image, setImage] = useState(null);
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(editingPet?.full_description || "");
   const [message, setMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
+    if (isSaving) return;
 
     if (!petName.trim() || !petType || !age.trim() || !gender ||
-        !location.trim() || !description.trim() || !image) {
-      setMessage("Please fill all required fields and select an image");
+        !location.trim() || !description.trim() || (!isEditing && !image)) {
+      setMessage(isEditing
+        ? "Please fill all required fields"
+        : "Please fill all required fields and select an image");
       return;
     }
 
@@ -35,19 +40,35 @@ const AddPet = ({ onAddPet }) => {
     formData.append("breed", breed.trim());
     formData.append("short_description", shortDescription.trim());
     formData.append("full_description", description.trim());
-    formData.append("image", image);
+    if (image) formData.append("image", image);
 
     setMessage("");
+    setIsSaving(true);
+    let response;
     try {
-      const response = await axios.post("http://localhost:5001/pets", formData, {
-        withCredentials: true
-      });
-      setMessage(response.data.message);
+      if (isEditing) {
+        response = await axios.put(
+          `http://localhost:5001/pets/${editingPet.id}`,
+          formData,
+          { withCredentials: true }
+        );
+      } else {
+        response = await axios.post("http://localhost:5001/pets", formData, {
+          withCredentials: true
+        });
+      }
     } catch (error) {
-      setMessage(error.response?.data?.message || "Could not add pet.");
+      setMessage(error.response?.data?.message || (isEditing ? "Could not update pet." : "Could not add pet."));
+      setIsSaving(false);
       return;
     }
 
+    if (isEditing) {
+      await onSaved(response.data.message);
+      return;
+    }
+
+    setMessage(response.data.message);
     form.reset();
     setPetName("");
     setPetType("dog");
@@ -59,75 +80,84 @@ const AddPet = ({ onAddPet }) => {
     setImage(null);
     setDescription("");
     await onAddPet();
+    setIsSaving(false);
   };
 
   return (
     <div className="add-pet-page">
-      <header className="add-pet-hero">
-        <div className="add-pet-hero-text">
-          <div className="container">
-            <h1>
-              <span className="add-pet-hero-line">
-                <span>Find Them</span>{" "}
-                <span className="add-pet-hero-heading-navy">a</span>
-              </span>{" "}
-              <span className="add-pet-hero-heading-navy add-pet-hero-line">Loving Home</span>
-            </h1>
-            <p>Help your pet start a new chapter.</p>
-          </div>
-        </div>
-        <img
-          src={AddPetBanner}
-          alt="A dog against a blue background"
-          className="add-pet-banner"
-        />
-      </header>
+      {!isEditing && (
+        <>
+          <header className="add-pet-hero">
+            <div className="add-pet-hero-text">
+              <div className="container">
+                <h1>
+                  <span className="add-pet-hero-line">
+                    <span>Find Them</span>{" "}
+                    <span className="add-pet-hero-heading-navy">a</span>
+                  </span>{" "}
+                  <span className="add-pet-hero-heading-navy add-pet-hero-line">Loving Home</span>
+                </h1>
+                <p>Help your pet start a new chapter.</p>
+              </div>
+            </div>
+            <img
+              src={AddPetBanner}
+              alt="A dog against a blue background"
+              className="add-pet-banner"
+            />
+          </header>
 
-      <section className="add-pet-steps" aria-labelledby="add-pet-steps-heading">
-        <div className="container">
-          <h2 id="add-pet-steps-heading">How It Works</h2>
-          <div className="row g-4">
-            <div className="col-12 col-md-4">
-              <div className="add-pet-step-card">
-                <div className="add-pet-step-icon">
-                  <EditNote aria-hidden="true" />
+          <section className="add-pet-steps" aria-labelledby="add-pet-steps-heading">
+            <div className="container">
+              <h2 id="add-pet-steps-heading">How It Works</h2>
+              <div className="row g-4">
+                <div className="col-12 col-md-4">
+                  <div className="add-pet-step-card">
+                    <div className="add-pet-step-icon">
+                      <EditNote aria-hidden="true" />
+                    </div>
+                    <p className="add-pet-step-number">01</p>
+                    <h3>Share Their Details</h3>
+                    <p>Tell us about your pet.</p>
+                  </div>
                 </div>
-                <p className="add-pet-step-number">01</p>
-                <h3>Share Their Details</h3>
-                <p>Tell us about your pet.</p>
+                <div className="col-12 col-md-4">
+                  <div className="add-pet-step-card">
+                    <div className="add-pet-step-icon">
+                      <AddPhotoAlternate aria-hidden="true" />
+                    </div>
+                    <p className="add-pet-step-number">02</p>
+                    <h3>Add a Photo</h3>
+                    <p>Help adopters get to know them.</p>
+                  </div>
+                </div>
+                <div className="col-12 col-md-4">
+                  <div className="add-pet-step-card">
+                    <div className="add-pet-step-icon">
+                      <Pets aria-hidden="true" />
+                    </div>
+                    <p className="add-pet-step-number">03</p>
+                    <h3>Submit Your Pet</h3>
+                    <p>Add them to the adoption listings.</p>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="col-12 col-md-4">
-              <div className="add-pet-step-card">
-                <div className="add-pet-step-icon">
-                  <AddPhotoAlternate aria-hidden="true" />
-                </div>
-                <p className="add-pet-step-number">02</p>
-                <h3>Add a Photo</h3>
-                <p>Help adopters get to know them.</p>
-              </div>
-            </div>
-            <div className="col-12 col-md-4">
-              <div className="add-pet-step-card">
-                <div className="add-pet-step-icon">
-                  <Pets aria-hidden="true" />
-                </div>
-                <p className="add-pet-step-number">03</p>
-                <h3>Submit Your Pet</h3>
-                <p>Add them to the adoption listings.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       <section className="add-pet-form-section" aria-labelledby="add-pet-form-heading">
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-12 add-pet-form-column">
               <div className="add-pet-card">
-                <h2 id="add-pet-form-heading" className="text-center mb-3">Tell Us About Your Pet</h2>
-                <p className="text-center mb-4">Share a few details to help them find a loving home.</p>
+                <h2 id="add-pet-form-heading" className="text-center mb-3">
+                  {isEditing ? "Edit Pet" : "Tell Us About Your Pet"}
+                </h2>
+                <p className="text-center mb-4">
+                  {isEditing ? "Update your pet’s listing details." : "Share a few details to help them find a loving home."}
+                </p>
 
               <form onSubmit={handleSubmit}>
                 <div className="row">
@@ -209,6 +239,9 @@ const AddPet = ({ onAddPet }) => {
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Unknown">Unknown</option>
+                    {editingPet?.gender && !["Male", "Female", "Unknown"].includes(editingPet.gender) && (
+                      <option value={editingPet.gender}>{editingPet.gender}</option>
+                    )}
                   </select>
                 </div>
 
@@ -254,12 +287,12 @@ const AddPet = ({ onAddPet }) => {
                 <div className="col-12 mb-3 add-pet-field">
 
                   <label htmlFor="add-pet-image" className="form-label">
-                    Upload Image
+                    {isEditing ? "Upload a New Image (optional)" : "Upload Image"}
                   </label>
 
                   <input
                     id="add-pet-image"
-                    required
+                    required={!isEditing}
                     type="file"
                     className="form-control"
                     accept="image/*"
@@ -291,16 +324,22 @@ const AddPet = ({ onAddPet }) => {
                   <button
                     type="submit"
                     className="btn btn-main"
+                    disabled={isSaving}
                   >
-                    Submit Pet
+                    {isEditing ? "Save Changes" : "Submit Pet"}
                   </button>
+                  {isEditing && (
+                    <button type="button" className="btn btn-main ms-2" onClick={onCancel} disabled={isSaving}>
+                      Cancel
+                    </button>
+                  )}
 
                 </div>
 
                 </div>
               </form>
 
-                <h4 className="text-center mt-4">
+                <h4 className="text-center mt-4" role="status">
                   {message}
                 </h4>
               </div>

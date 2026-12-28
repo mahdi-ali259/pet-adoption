@@ -1,27 +1,66 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { LocationPin } from "@mui/icons-material";
+import AddPet from "./AddPet";
 
 const petIcons = { dog: "🐶", cat: "🐱", rabbit: "🐰", hamster: "🐹", bird: "🦜" };
 
-const PetDetails = ({ selectedPet, formatPet, onBack }) => {
+const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, onBack }) => {
   const [pet, setPet] = useState(null);
   const [message, setMessage] = useState("Loading pet details...");
+  const [actionMessage, setActionMessage] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const getPet = async (id, format) => {
+    try {
+      const response = await axios.get(`http://localhost:5001/pets/${id}`, {
+        withCredentials: true
+      });
+      setPet(format(response.data));
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || "Could not load pet details.";
+      setMessage(errorMessage);
+      return errorMessage;
+    }
+  };
 
   useEffect(() => {
-    const getPet = async () => {
-      try {
-        const response = await axios.get(`http://localhost:5001/pets/${selectedPet.id}`, {
-          withCredentials: true
-        });
-        setPet(formatPet(response.data));
-      } catch (error) {
-        setMessage(error.response?.data?.message || "Could not load pet details.");
-      }
-    };
-
-    getPet();
+    getPet(selectedPet.id, formatPet);
   }, [selectedPet, formatPet]);
+
+  const canManagePet = user && pet &&
+    (user.role === "admin" || user.id === pet.submitted_by);
+
+  const handleSaved = async (successMessage) => {
+    await onPetsChanged();
+    const refreshError = await getPet(pet.id, formatPet);
+    setActionMessage(refreshError ? `${successMessage} ${refreshError}` : successMessage);
+    setIsEditing(false);
+  };
+
+  const handleDelete = async () => {
+    if (!canManagePet || isDeleting || !window.confirm(`Delete ${pet.name}?`)) return;
+
+    setIsDeleting(true);
+    setActionMessage("");
+    try {
+      const response = await axios.delete(`http://localhost:5001/pets/${pet.id}`, {
+        withCredentials: true
+      });
+      await onPetsChanged();
+      onDeleted(response.data.message);
+    } catch (error) {
+      setActionMessage(error.response?.data?.message || "Could not delete pet.");
+      setIsDeleting(false);
+    }
+  };
+
+  if (isEditing && canManagePet) {
+    return (
+      <AddPet editingPet={pet} onSaved={handleSaved} onCancel={() => setIsEditing(false)} />
+    );
+  }
 
   if (!pet) {
     return (
@@ -94,13 +133,40 @@ const PetDetails = ({ selectedPet, formatPet, onBack }) => {
               Adopt Now
             </button>
 
+            {canManagePet && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-main mt-3 me-3"
+                  disabled={isDeleting}
+                  onClick={() => {
+                    setActionMessage("");
+                    setIsEditing(true);
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-main mt-3 me-3"
+                  disabled={isDeleting}
+                  onClick={handleDelete}
+                >
+                  Delete
+                </button>
+              </>
+            )}
+
             <button
               type="button"
               onClick={onBack}
+              disabled={isDeleting}
               className="btn btn-back-outline mt-3"
             >
               ← Back to Pets
             </button>
+
+            {actionMessage && <p className="mt-3" role="status">{actionMessage}</p>}
 
           </div>
 

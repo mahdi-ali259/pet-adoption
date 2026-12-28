@@ -11,9 +11,10 @@ const petTypes = [
     { label: "Hamsters", value: "hamster" }
 ];
 
-const Pets = ({ pets, petsMessage, formatPet, requestedPetId = null, onPetRequestConsumed, favourites = [], onToggleFavourite }) => {
+const Pets = ({ user, onPetsChanged, pets, petsMessage, formatPet, requestedPetId = null, onPetRequestConsumed, favourites = [], onToggleFavourite }) => {
     const [selectedPet, setSelectedPet] = useState(null);
     const [selectedType, setSelectedType] = useState("all");
+    const [deleteMessage, setDeleteMessage] = useState("");
 
     useEffect(() => {
         if (requestedPetId === null) {
@@ -33,7 +34,20 @@ const Pets = ({ pets, petsMessage, formatPet, requestedPetId = null, onPetReques
     );
 
     if (selectedPet) {
-        return <PetDetails key={selectedPet.id} selectedPet={selectedPet} formatPet={formatPet} onBack={() => setSelectedPet(null)} />;
+        return (
+            <PetDetails
+                key={selectedPet.id}
+                selectedPet={selectedPet}
+                formatPet={formatPet}
+                user={user}
+                onPetsChanged={onPetsChanged}
+                onDeleted={(message) => {
+                    setDeleteMessage(message);
+                    setSelectedPet(null);
+                }}
+                onBack={() => setSelectedPet(null)}
+            />
+        );
     }
 
 
@@ -61,6 +75,7 @@ const Pets = ({ pets, petsMessage, formatPet, requestedPetId = null, onPetReques
                         ))}
                     </div>
 
+                    {deleteMessage && <p role="status">{deleteMessage}</p>}
                     {petsMessage && <p role="status">{petsMessage}</p>}
                     <div className="row">
 
