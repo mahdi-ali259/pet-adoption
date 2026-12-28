@@ -2,37 +2,15 @@ import { Link } from "react-router-dom";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
 
 import HomeHero from "../assets/HomeHero.webp";
-import PetCard1 from "../assets/PetCard1.jpg";
-import PetCard2 from "../assets/PetCard2.jpg";
-import PetCard3 from "../assets/PetCard3.jpg";
 
 import RehomeImage from "../assets/RehomeImage.webp";
 import HomeAboutImage from "../assets/HomeAboutImage.webp";
 import HomeRehomeAboutImage from "../assets/HomeRehomeAboutImage.webp";
 import HomeContactImage from "../assets/HomeContactImage.webp";
 
-const featuredPets = [
-  {
-    id: 1,
-    name: "Max",
-    description: "1 year old • Friendly dog",
-    image: PetCard1
-  },
-  {
-    id: 2,
-    name: "Luna",
-    description: "1 year old • Cute cat",
-    image: PetCard2
-  },
-  {
-    id: 3,
-    name: "Rocky",
-    description: "2 years old • Playful dog",
-    image: PetCard3
-  }
-];
+const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavourite }) => {
+  const featuredPets = pets.slice(0, 3);
 
-const Home = ({ onSelectPet, favourites = [], onToggleFavourite }) => {
   return (
     <div className="home-page">
       <section id="home" className="home-hero">
@@ -69,6 +47,7 @@ const Home = ({ onSelectPet, favourites = [], onToggleFavourite }) => {
             Meet Our Pets
           </h2>
 
+          {petsMessage && <p className="text-center text-dark" role="status">{petsMessage}</p>}
           <div className="row gy-4">
 
             {featuredPets.map((pet) => (
@@ -76,11 +55,15 @@ const Home = ({ onSelectPet, favourites = [], onToggleFavourite }) => {
                 <div className="card pet-card">
 
                   <div className="pet-card-photo">
-                    <img
-                      src={pet.image}
-                      className={`card-img-top pet-card-image-${pet.id}`}
-                      alt="pet"
-                    />
+                    {pet.image ? (
+                      <img
+                        src={pet.image}
+                        className={`card-img-top pet-card-image-${pet.id}`}
+                        alt={pet.name}
+                      />
+                    ) : (
+                      <p className="pet-card-no-image">No image provided</p>
+                    )}
                   </div>
 
                   <div className="card-body text-center">
@@ -90,7 +73,7 @@ const Home = ({ onSelectPet, favourites = [], onToggleFavourite }) => {
                     </h5>
 
                     <p className="card-text">
-                      {pet.description}
+                      {pet.age} • {pet.description} {pet.short_description && pet.type}
                     </p>
 
                     <div className="pet-card-actions">
