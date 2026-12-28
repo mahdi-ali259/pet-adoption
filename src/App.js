@@ -30,7 +30,6 @@ const formatPet = (pet) => {
 const App = () => {
   const [pets, setPets] = useState([]);
   const [petsMessage, setPetsMessage] = useState("Loading pets...");
-  const [addedPets, setAddedPets] = useState([]);
   const [user, setUser] = useState(null);
   const [requestedPetId, setRequestedPetId] = useState(null);
   const [favourites, setFavourites] = useState([]);
@@ -50,8 +49,7 @@ const App = () => {
     if (user) getPets();
   }, [user]);
 
-  const allPets = [...pets, ...addedPets];
-  const favouritePets = allPets.filter((pet) => favourites.includes(pet.id));
+  const favouritePets = pets.filter((pet) => favourites.includes(pet.id));
 
   const handleToggleFavourite = (id) => {
     setFavourites((previousFavourites) =>
@@ -82,18 +80,10 @@ const App = () => {
 
     setUser(null);
     setPets([]);
-    setAddedPets([]);
     setPetsMessage("Loading pets...");
     setRequestedPetId(null);
     setFavourites([]);
     setIsFavouritesOpen(false);
-  };
-
-  const handleAddPet = (pet) => {
-    setAddedPets((previousPets) => [
-      ...previousPets,
-      { ...pet, isLocal: true, id: `added-${previousPets.length + 1}` }
-    ]);
   };
 
   return (
@@ -123,14 +113,14 @@ const App = () => {
                   <Pets
                     favourites={favourites}
                     onToggleFavourite={handleToggleFavourite}
-                    pets={allPets}
+                    pets={pets}
                     petsMessage={petsMessage}
                     formatPet={formatPet}
                     requestedPetId={requestedPetId}
                     onPetRequestConsumed={handlePetRequestConsumed}
                   />
                 } />
-                <Route path="/addpet" element={<AddPet onAddPet={handleAddPet} />} />
+                <Route path="/addpet" element={<AddPet onAddPet={getPets} />} />
                 <Route path="/contact" element={<Contact />} />
               </Routes>
             </main>

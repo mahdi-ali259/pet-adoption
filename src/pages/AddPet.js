@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { EditNote, AddPhotoAlternate, Pets } from "@mui/icons-material";
 import AddPetBanner from "../assets/AddPetBanner.webp";
 
@@ -7,41 +8,57 @@ const AddPet = ({ onAddPet }) => {
   const [petName, setPetName] = useState("");
   const [petType, setPetType] = useState("dog");
   const [age, setAge] = useState("");
+  const [gender, setGender] = useState("");
+  const [location, setLocation] = useState("");
+  const [breed, setBreed] = useState("");
+  const [shortDescription, setShortDescription] = useState("");
   const [image, setImage] = useState(null);
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
 
-    if (!petName.trim() || !age.trim() || !description.trim()) {
-      setMessage("Please fill all required fields");
+    if (!petName.trim() || !petType || !age.trim() || !gender ||
+        !location.trim() || !description.trim() || !image) {
+      setMessage("Please fill all required fields and select an image");
       return;
     }
 
-    if (image && !image.type.startsWith("image/")) {
-      setMessage("Please choose an image file");
+    const formData = new FormData();
+    formData.append("name", petName.trim());
+    formData.append("type", petType);
+    formData.append("age", age.trim());
+    formData.append("gender", gender);
+    formData.append("location", location.trim());
+    formData.append("breed", breed.trim());
+    formData.append("short_description", shortDescription.trim());
+    formData.append("full_description", description.trim());
+    formData.append("image", image);
+
+    setMessage("");
+    try {
+      const response = await axios.post("http://localhost:5001/pets", formData, {
+        withCredentials: true
+      });
+      setMessage(response.data.message);
+    } catch (error) {
+      setMessage(error.response?.data?.message || "Could not add pet.");
       return;
     }
 
-    const pet = {
-      name: petName.trim(),
-      type: petType,
-      age: age.trim(),
-      description: description.trim(),
-      fullDescription: description.trim(),
-      subtitle: `${age.trim()} • ${petType.charAt(0).toUpperCase() + petType.slice(1)}`,
-      image: image ? URL.createObjectURL(image) : null
-    };
-
-    onAddPet(pet);
-    setMessage("Pet Submitted Successfully 🐾");
+    form.reset();
     setPetName("");
     setPetType("dog");
     setAge("");
+    setGender("");
+    setLocation("");
+    setBreed("");
+    setShortDescription("");
     setImage(null);
     setDescription("");
-    event.target.reset();
+    await onAddPet();
   };
 
   return (
@@ -123,6 +140,7 @@ const AddPet = ({ onAddPet }) => {
 
                   <input
                     id="add-pet-name"
+                    required
                     type="text"
                     className="form-control"
                     placeholder="Enter pet name"
@@ -160,7 +178,7 @@ const AddPet = ({ onAddPet }) => {
 
                 </div>
 
-                <div className="col-12 mb-3 add-pet-field">
+                <div className="col-12 col-md-6 mb-3 add-pet-field">
 
                   <label htmlFor="add-pet-age" className="form-label visually-hidden">
                     Age
@@ -168,6 +186,7 @@ const AddPet = ({ onAddPet }) => {
 
                   <input
                     id="add-pet-age"
+                    required
                     type="text"
                     className="form-control"
                     placeholder="e.g. 2 years"
@@ -175,6 +194,61 @@ const AddPet = ({ onAddPet }) => {
                     onChange={(e) => setAge(e.target.value)}
                   />
 
+                </div>
+
+                <div className="col-12 col-md-6 mb-3 add-pet-field">
+                  <label htmlFor="add-pet-gender" className="form-label visually-hidden">Gender</label>
+                  <select
+                    id="add-pet-gender"
+                    className="form-select"
+                    required
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                  >
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Unknown">Unknown</option>
+                  </select>
+                </div>
+
+                <div className="col-12 col-md-6 mb-3 add-pet-field">
+                  <label htmlFor="add-pet-location" className="form-label visually-hidden">Location</label>
+                  <input
+                    id="add-pet-location"
+                    type="text"
+                    className="form-control"
+                    placeholder="Location"
+                    required
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </div>
+
+                <div className="col-12 col-md-6 mb-3 add-pet-field">
+                  <label htmlFor="add-pet-breed" className="form-label visually-hidden">Breed</label>
+                  <input
+                    id="add-pet-breed"
+                    type="text"
+                    className="form-control"
+                    placeholder="Breed (optional)"
+                    value={breed}
+                    onChange={(e) => setBreed(e.target.value)}
+                  />
+                </div>
+
+                <div className="col-12 mb-3 add-pet-field">
+                  <label htmlFor="add-pet-short-description" className="form-label visually-hidden">
+                    Short Description
+                  </label>
+                  <input
+                    id="add-pet-short-description"
+                    type="text"
+                    className="form-control"
+                    placeholder="Short description (optional)"
+                    value={shortDescription}
+                    onChange={(e) => setShortDescription(e.target.value)}
+                  />
                 </div>
 
                 <div className="col-12 mb-3 add-pet-field">
@@ -185,6 +259,7 @@ const AddPet = ({ onAddPet }) => {
 
                   <input
                     id="add-pet-image"
+                    required
                     type="file"
                     className="form-control"
                     accept="image/*"
@@ -201,6 +276,7 @@ const AddPet = ({ onAddPet }) => {
 
                   <textarea
                     id="add-pet-description"
+                    required
                     className="form-control"
                     rows="4"
                     placeholder="Write details about the pet"

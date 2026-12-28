@@ -5,12 +5,10 @@ import { LocationPin } from "@mui/icons-material";
 const petIcons = { dog: "🐶", cat: "🐱", rabbit: "🐰", hamster: "🐹", bird: "🦜" };
 
 const PetDetails = ({ selectedPet, formatPet, onBack }) => {
-  const [pet, setPet] = useState(selectedPet.isLocal ? selectedPet : null);
+  const [pet, setPet] = useState(null);
   const [message, setMessage] = useState("Loading pet details...");
 
   useEffect(() => {
-    if (selectedPet.isLocal) return;
-
     const getPet = async () => {
       try {
         const response = await axios.get(`http://localhost:5001/pets/${selectedPet.id}`, {
@@ -60,7 +58,7 @@ const PetDetails = ({ selectedPet, formatPet, onBack }) => {
           <div className="col-md-6 about-section back">
 
             <h2>
-              {pet.name} {!pet.isLocal && petIcons[pet.type]}
+              {pet.name} {petIcons[pet.type]}
             </h2>
 
             <p className="text-muted">
