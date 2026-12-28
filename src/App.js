@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Pets from "./pages/Pets";
 import FavouritesDrawer from "./components/FavouritesDrawer";
+import AdoptionRequestsDrawer from "./components/AdoptionRequestsDrawer";
 import AddPet from "./pages/AddPet";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -33,7 +34,7 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [requestedPetId, setRequestedPetId] = useState(null);
   const [favouritePets, setFavouritePets] = useState([]);
-  const [isFavouritesOpen, setIsFavouritesOpen] = useState(false);
+  const [activeDrawer, setActiveDrawer] = useState(null);
 
   const getPets = async () => {
     try {
@@ -121,7 +122,7 @@ const App = () => {
     setPetsMessage("Loading pets...");
     setRequestedPetId(null);
     setFavouritePets([]);
-    setIsFavouritesOpen(false);
+    setActiveDrawer(null);
   };
 
   return (
@@ -134,8 +135,10 @@ const App = () => {
               user={user}
               onLogout={handleLogout}
               favouritesCount={favourites.length}
-              isFavouritesOpen={isFavouritesOpen}
-              onOpenFavourites={() => setIsFavouritesOpen(true)}
+              isFavouritesOpen={activeDrawer === "favourites"}
+              onOpenFavourites={() => setActiveDrawer("favourites")}
+              isAdoptionRequestsOpen={activeDrawer === "adoptionRequests"}
+              onOpenAdoptionRequests={() => setActiveDrawer("adoptionRequests")}
             />
             <main className="flex-grow-1 back">
               <Routes>
@@ -166,12 +169,18 @@ const App = () => {
             </main>
             <Footer />
             <FavouritesDrawer
-              isOpen={isFavouritesOpen}
-              onOpenChange={setIsFavouritesOpen}
+              isOpen={activeDrawer === "favourites"}
+              onOpenChange={setActiveDrawer}
               pets={favouritePets}
               onRemove={handleRemoveFavourite}
               onSelectPet={handlePetRequest}
             />
+            {user.role === "admin" && activeDrawer === "adoptionRequests" && (
+              <AdoptionRequestsDrawer
+                onDrawerChange={setActiveDrawer}
+                onRequestUpdated={handlePetsChanged}
+              />
+            )}
           </>
         ) : (
           <Login onLogin={setUser} />

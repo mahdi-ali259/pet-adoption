@@ -11,6 +11,7 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
   const [actionMessage, setActionMessage] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isRequestingAdoption, setIsRequestingAdoption] = useState(false);
 
   const getPet = async (id, format) => {
     try {
@@ -37,6 +38,22 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
     const refreshError = await getPet(pet.id, formatPet);
     setActionMessage(refreshError ? `${successMessage} ${refreshError}` : successMessage);
     setIsEditing(false);
+  };
+
+  const handleAdopt = async () => {
+    setIsRequestingAdoption(true);
+    setActionMessage("");
+    try {
+      const response = await axios.post(
+        "http://localhost:5001/adoption-requests",
+        { pet_id: pet.id },
+        { withCredentials: true }
+      );
+      setActionMessage(response.data.message);
+    } catch (error) {
+      setActionMessage(error.response?.data?.message || "Could not submit adoption request.");
+    }
+    setIsRequestingAdoption(false);
   };
 
   const handleDelete = async () => {
@@ -129,7 +146,12 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
               </p>
             )}
 
-            <button className="btn btn-main mt-3 me-3">
+            <button
+              type="button"
+              className="btn btn-main mt-3 me-3"
+              onClick={handleAdopt}
+              disabled={isRequestingAdoption}
+            >
               Adopt Now
             </button>
 
