@@ -1099,6 +1099,20 @@ h2 {
   display: flex;
 }
 
+.pet-status-badge {
+  display: inline-block;
+  margin-inline-start: 0.4em;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background-color: #e6f6eb;
+  color: #17643a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: capitalize;
+  vertical-align: middle;
+}
+
 .home-page #adopt .pet-card,
 .pets-section .pet-card {
   width: 100%;

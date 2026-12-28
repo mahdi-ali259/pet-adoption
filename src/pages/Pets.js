@@ -89,7 +89,12 @@ const Pets = ({ pets, petsMessage, formatPet, requestedPetId = null, onPetReques
 
                                     <div className="card-body text-center">
 
-                                        <h5 className="card-title">{pet.name}</h5>
+                                        <h5 className="card-title">
+                                            {pet.name}
+                                            {pet.status === "available" && (
+                                              <span className="pet-status-badge">{pet.status}</span>
+                                            )}
+                                        </h5>
 
                                         <p className="card-text">
                                             {pet.age} • {pet.description}

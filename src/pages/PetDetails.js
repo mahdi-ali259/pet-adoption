@@ -59,6 +59,9 @@ const PetDetails = ({ selectedPet, formatPet, onBack }) => {
 
             <h2>
               {pet.name} {petIcons[pet.type]}
+              {pet.status === "available" && (
+                <span className="pet-status-badge">{pet.status}</span>
+              )}
             </h2>
 
             <p className="text-muted">

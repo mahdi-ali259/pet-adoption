@@ -70,6 +70,9 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
 
                     <h5 className="card-title">
                       {pet.name}
+                      {pet.status === "available" && (
+                        <span className="pet-status-badge">{pet.status}</span>
+                      )}
                     </h5>
 
                     <p className="card-text">
