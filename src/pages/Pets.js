@@ -67,7 +67,6 @@ export const pets = [
         traits: ["✔️ Vaccinated", "✔️ Very active", "✔️ Great with families"]
     },
 
-    // Demo data; these details are not verified for the pictured animal.
     {
         id: 4,
         type: "dog",
@@ -84,7 +83,6 @@ export const pets = [
         traits: ["Vaccination status unknown"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 5,
         type: "dog",
@@ -101,7 +99,6 @@ export const pets = [
         traits: ["Vaccinated", "Enjoys walks", "Loves playing"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 6,
         type: "dog",
@@ -118,7 +115,6 @@ export const pets = [
         traits: ["Vaccinated", "Calm and gentle", "Enjoys short walks"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 7,
         type: "rabbit",
@@ -135,7 +131,6 @@ export const pets = [
         traits: ["Vaccinated", "Curious and playful", "Enjoys exploring"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 8,
         type: "cat",
@@ -152,7 +147,6 @@ export const pets = [
         traits: ["Must be adopted together", "Vaccinated", "Playful and affectionate"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 9,
         type: "bird",
@@ -169,7 +163,6 @@ export const pets = [
         traits: ["Enjoys interaction", "Playful and curious", "Loves enrichment toys"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 10,
         type: "hamster",
@@ -186,7 +179,6 @@ export const pets = [
         traits: ["Curious and active", "Enjoys burrowing", "Loves exploring"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 11,
         type: "cat",
@@ -203,7 +195,6 @@ export const pets = [
         traits: ["Vaccinated", "Playful and curious", "Loves attention"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 12,
         type: "dog",
@@ -220,7 +211,6 @@ export const pets = [
         traits: ["Vaccinated", "Enjoys playtime", "Loves company"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 13,
         type: "rabbit",
@@ -237,7 +227,6 @@ export const pets = [
         traits: ["Must be adopted together", "Curious and playful", "Enjoy exploring"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 14,
         type: "bird",
@@ -254,7 +243,6 @@ export const pets = [
         traits: ["Enjoys interaction", "Loves puzzle toys", "Curious and playful"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 15,
         type: "cat",
@@ -271,7 +259,6 @@ export const pets = [
         traits: ["Vaccinated", "Enjoys exploring", "Loves cozy resting spots"]
     },
 
-    // Fictional demo data for the course project.
     {
         id: 16,
         type: "hamster",
