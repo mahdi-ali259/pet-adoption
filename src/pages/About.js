@@ -18,7 +18,7 @@ const About = () => {
             />
           </div>
           <p>
-            At PetAdopt, we help pets find caring families and a fresh start.
+            At Pawzy, we help pets find caring families and a fresh start.
             Explore our pets and welcome a new companion into your home.
           </p>
           <Link to="/pets" className="btn btn-main about-page-button">

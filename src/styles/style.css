@@ -1,4 +1,5 @@
 :root {
+  --danger-color: #a12632;
   --primary-color: #488ADF;
   --accent-color: #16324F;
   --text-color: #333;
@@ -97,7 +98,8 @@
 @media (prefers-reduced-motion: reduce) {
   .custom-navbar .nav-link,
   .custom-navbar .navbar-brand,
-  .custom-navbar .navbar-pet-controls .navbar-favourites {
+  .custom-navbar .navbar-pet-controls .navbar-favourites,
+  .custom-navbar .navbar-pet-controls .navbar-logout {
     transition: none;
   }
 
@@ -164,6 +166,34 @@
   outline: 3px solid var(--action-focus-color, var(--accent-color));
   outline-offset: 3px;
   box-shadow: 0 0 0 2px white;
+}
+
+.btn.btn-pet-approve {
+  --pet-action-color: #17643a;
+}
+
+.btn.btn-pet-danger {
+  --pet-action-color: var(--danger-color);
+}
+
+.btn.btn-pet-edit {
+  --pet-action-color: #2164b3;
+}
+
+.btn.btn-main.btn-pet-edit,
+.btn.btn-main.btn-pet-approve,
+.btn.btn-main.btn-pet-danger {
+  --action-hover-color: var(--pet-action-color);
+  --action-focus-color: var(--pet-action-color);
+  border-color: var(--pet-action-color);
+  background-color: var(--pet-action-color);
+}
+
+.btn.pet-details-icon-button {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  font-size: 20px;
 }
 
 .login-submit {
@@ -1099,9 +1129,38 @@ h2 {
   display: flex;
 }
 
+.pet-details-heading,
+.pet-details-manage,
+.pet-details-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pet-details-heading {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pet-details-heading h2 {
+  min-width: 0;
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.pet-details-manage {
+  flex-shrink: 0;
+}
+
+.pet-details-actions {
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
 .pet-status-badge {
   display: inline-block;
-  margin-inline-start: 0.4em;
+  margin-bottom: 8px;
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
   background-color: #e6f6eb;
@@ -1110,7 +1169,6 @@ h2 {
   font-weight: 700;
   line-height: 1.2;
   text-transform: capitalize;
-  vertical-align: middle;
 }
 
 .home-page #adopt .pet-card,
@@ -1227,6 +1285,17 @@ h2 {
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
+}
+
+.pet-card-indicators {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pet-card-available {
+  background-color: #22C55E;
+  color: #FFFFFF;
 }
 
 .home-page #adopt .home-featured-more {
@@ -1673,7 +1742,8 @@ h2 {
 }
 
 /* Pet favourites controls and drawer */
-.pet-favourite-button {
+.pet-favourite-button,
+.pet-card-available {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1681,8 +1751,15 @@ h2 {
   width: 44px;
   height: 44px;
   padding: 8px;
-  border: 1px solid white;
   border-radius: 50%;
+}
+
+.pet-card-available {
+  border: none;
+}
+
+.pet-favourite-button {
+  border: 1px solid white;
   background-color: white;
   color: var(--accent-color);
   cursor: pointer;
@@ -1766,7 +1843,8 @@ h2 {
   margin-left: auto;
 }
 
-.custom-navbar .navbar-favourites {
+.custom-navbar .navbar-favourites,
+.custom-navbar .navbar-logout {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1774,7 +1852,6 @@ h2 {
   min-width: 52px;
   min-height: 44px;
   padding: 8px;
-  border: 1px solid white;
   border-radius: 30px;
   background: transparent;
   color: white;
@@ -1783,21 +1860,34 @@ h2 {
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.custom-navbar .navbar-favourites > span {
-  color: inherit;
+.custom-navbar .navbar-logout {
+  border: none;
+  min-width: 44px;
+  font-size: 22px;
+  background-color: var(--danger-color);
 }
 
-.custom-navbar .navbar-favourites:focus-visible {
-  border-color: white;
-  background: var(--accent-color);
+.custom-navbar .navbar-favourites {
+  min-width: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: white;
+}
+
+.custom-navbar .navbar-favourites svg {
+  font-size: 26px;
+}
+
+.custom-navbar .navbar-favourites:focus-visible,
+.custom-navbar .navbar-logout:focus-visible {
   outline: 2px solid white;
   outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .custom-navbar .navbar-favourites:hover {
-    border-color: white;
-    background: var(--accent-color);
+  .custom-navbar .navbar-logout:hover {
+    background: #84202a;
   }
 }
 
@@ -1949,16 +2039,6 @@ h2 {
 
   .custom-navbar .navbar-pet-controls {
     gap: 4px;
-  }
-
-  .custom-navbar .navbar-favourites {
-    min-width: 44px;
-    padding: 6px;
-    gap: 4px;
-  }
-
-  .custom-navbar .navbar-favourites svg {
-    font-size: 22px;
   }
 }
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
+import { FiCheck } from "react-icons/fi";
 import PetDetails from "./PetDetails";
 
 const petTypes = [
@@ -106,9 +107,6 @@ const Pets = ({ user, onPetsChanged, pets, petsMessage, formatPet, requestedPetI
 
                                         <h5 className="card-title">
                                             {pet.name}
-                                            {pet.status === "available" && (
-                                              <span className="pet-status-badge">{pet.status}</span>
-                                            )}
                                         </h5>
 
                                         <p className="card-text">
@@ -116,15 +114,23 @@ const Pets = ({ user, onPetsChanged, pets, petsMessage, formatPet, requestedPetI
                                         </p>
 
                                         <div className="pet-card-actions">
-                                            <button
-                                                type="button"
-                                                className="pet-favourite-button"
-                                                aria-label={`${favourites.includes(pet.id) ? "Remove" : "Add"} ${pet.name} ${favourites.includes(pet.id) ? "from" : "to"} favourites`}
+                                            <div className="pet-card-indicators">
+                                              <button
+                                                  type="button"
+                                                  className="pet-favourite-button"
+                                                  aria-label={`${favourites.includes(pet.id) ? "Remove" : "Add"} ${pet.name} ${favourites.includes(pet.id) ? "from" : "to"} favourites`}
+                                                  title={favourites.includes(pet.id) ? "Remove from favourites" : "Add to favourites"}
                                                 aria-pressed={favourites.includes(pet.id)}
-                                                onClick={() => onToggleFavourite(pet.id)}
-                                            >
-                                                {favourites.includes(pet.id) ? <Favorite aria-hidden="true" /> : <FavoriteBorder aria-hidden="true" />}
-                                            </button>
+                                                  onClick={() => onToggleFavourite(pet.id)}
+                                              >
+                                                  {favourites.includes(pet.id) ? <Favorite aria-hidden="true" /> : <FavoriteBorder aria-hidden="true" />}
+                                              </button>
+                                              {pet.status === "available" && (
+                                                <span className="pet-card-available" role="img" title="Available" aria-label="Available">
+                                                  <FiCheck size={24} strokeWidth={3} aria-hidden="true" />
+                                                </span>
+                                              )}
+                                            </div>
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedPet(pet)}

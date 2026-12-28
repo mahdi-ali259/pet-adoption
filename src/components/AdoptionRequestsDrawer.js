@@ -126,7 +126,7 @@ const AdoptionRequestsDrawer = ({ onDrawerChange, onRequestUpdated }) => {
                     <div className="d-flex flex-wrap gap-2 mt-2">
                       <button
                         type="button"
-                        className="btn btn-main"
+                        className="btn btn-main btn-pet-approve"
                         disabled={isUpdating || isLoading}
                         onClick={() => handleUpdate(request.id, "approved")}
                       >
@@ -134,7 +134,7 @@ const AdoptionRequestsDrawer = ({ onDrawerChange, onRequestUpdated }) => {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-main"
+                        className="btn btn-main btn-pet-danger"
                         disabled={isUpdating || isLoading}
                         onClick={() => handleUpdate(request.id, "rejected")}
                       >

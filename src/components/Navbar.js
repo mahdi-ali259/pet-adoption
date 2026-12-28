@@ -1,4 +1,5 @@
 import { FavoriteBorder, Menu } from "@mui/icons-material";
+import { FiLogOut } from "react-icons/fi";
 import { Link, NavLink } from "react-router-dom";
 
 const Navbar = ({ user, onLogout, favouritesCount, isFavouritesOpen, onOpenFavourites, isAdoptionRequestsOpen, onOpenAdoptionRequests }) => {
@@ -11,10 +12,14 @@ const Navbar = ({ user, onLogout, favouritesCount, isFavouritesOpen, onOpenFavou
         </Link>
 
         <div className="navbar-pet-controls order-md-2">
+          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation" aria-label="Toggle navigation" aria-controls="navbarNav" aria-expanded="false">
+            <span className="navbar-toggler-icon"><Menu aria-hidden="true" /></span>
+          </button>
           <button
             type="button"
             className="navbar-favourites"
             onClick={onOpenFavourites}
+            title="Open favourites"
             aria-label={`Open favourites, ${favouritesCount} saved`}
             aria-expanded={isFavouritesOpen}
             aria-controls="favourites-drawer"
@@ -22,8 +27,14 @@ const Navbar = ({ user, onLogout, favouritesCount, isFavouritesOpen, onOpenFavou
             <FavoriteBorder aria-hidden="true" />
             <span aria-hidden="true">{favouritesCount}</span>
           </button>
-          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation" aria-controls="navbarNav" aria-expanded="false">
-            <span className="navbar-toggler-icon"><Menu aria-hidden="true" /></span>
+          <button
+            type="button"
+            className="navbar-logout"
+            onClick={onLogout}
+            title="Logout"
+            aria-label={`Logout ${user.full_name}`}
+          >
+            <FiLogOut aria-hidden="true" />
           </button>
         </div>
 
@@ -76,12 +87,6 @@ const Navbar = ({ user, onLogout, favouritesCount, isFavouritesOpen, onOpenFavou
               </li>
             )}
 
-            <li className="nav-item">
-              <button type="button" className="nav-link" onClick={onLogout}
-                aria-label={`Logout ${user.full_name}`}>
-                Logout
-              </button>
-            </li>
           </ul>
 
         </div>

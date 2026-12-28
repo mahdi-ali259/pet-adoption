@@ -108,7 +108,7 @@ function Footer() {
         <div className="footer-bottom text-center mt-4">
 
           <p>
-            &copy; 2026 PetAdopt.
+            &copy; 2026 Pawzy.
             All rights reserved.
           </p>
 

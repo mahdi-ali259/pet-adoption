@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { LocationPin } from "@mui/icons-material";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import AddPet from "./AddPet";
 
 const petIcons = { dog: "🐶", cat: "🐱", rabbit: "🐰", hamster: "🐹", bird: "🦜" };
@@ -113,12 +114,41 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
 
           <div className="col-md-6 about-section back">
 
-            <h2>
-              {pet.name} {petIcons[pet.type]}
-              {pet.status === "available" && (
-                <span className="pet-status-badge">{pet.status}</span>
+            <div className="pet-details-heading">
+              <h2>{pet.name} {petIcons[pet.type]}</h2>
+
+              {canManagePet && (
+                <div className="pet-details-manage">
+                  <button
+                    type="button"
+                    className="btn btn-main btn-pet-edit pet-details-icon-button"
+                    title="Edit pet"
+                    aria-label="Edit pet"
+                    disabled={isDeleting}
+                    onClick={() => {
+                      setActionMessage("");
+                      setIsEditing(true);
+                    }}
+                  >
+                    <FiEdit2 aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-main btn-pet-danger pet-details-icon-button"
+                    title="Delete pet"
+                    aria-label="Delete pet"
+                    disabled={isDeleting}
+                    onClick={handleDelete}
+                  >
+                    <FiTrash2 aria-hidden="true" />
+                  </button>
+                </div>
               )}
-            </h2>
+            </div>
+
+            {pet.status === "available" && (
+              <span className="pet-status-badge">{pet.status}</span>
+            )}
 
             <p className="text-muted">
               {pet.subtitle}
@@ -146,47 +176,26 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
               </p>
             )}
 
-            <button
-              type="button"
-              className="btn btn-main mt-3 me-3"
-              onClick={handleAdopt}
-              disabled={isRequestingAdoption}
-            >
-              Adopt Now
-            </button>
+            <div className="pet-details-actions">
+              <button
+                type="button"
+                className="btn btn-main"
+                onClick={handleAdopt}
+                disabled={isRequestingAdoption}
+              >
+                Adopt Now
+              </button>
 
-            {canManagePet && (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-main mt-3 me-3"
-                  disabled={isDeleting}
-                  onClick={() => {
-                    setActionMessage("");
-                    setIsEditing(true);
-                  }}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-main mt-3 me-3"
-                  disabled={isDeleting}
-                  onClick={handleDelete}
-                >
-                  Delete
-                </button>
-              </>
-            )}
 
-            <button
-              type="button"
-              onClick={onBack}
-              disabled={isDeleting}
-              className="btn btn-back-outline mt-3"
-            >
-              ← Back to Pets
-            </button>
+              <button
+                type="button"
+                onClick={onBack}
+                disabled={isDeleting}
+                className="btn btn-back-outline"
+              >
+                ← Back to Pets
+              </button>
+            </div>
 
             {actionMessage && <p className="mt-3" role="status">{actionMessage}</p>}
 

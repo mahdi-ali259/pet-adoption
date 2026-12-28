@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
+import { FiCheck } from "react-icons/fi";
 
 import HomeHero from "../assets/HomeHero.webp";
 
@@ -70,9 +71,6 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
 
                     <h5 className="card-title">
                       {pet.name}
-                      {pet.status === "available" && (
-                        <span className="pet-status-badge">{pet.status}</span>
-                      )}
                     </h5>
 
                     <p className="card-text">
@@ -80,15 +78,23 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
                     </p>
 
                     <div className="pet-card-actions">
-                      <button
-                        type="button"
-                        className="pet-favourite-button"
-                        aria-label={`${favourites.includes(pet.id) ? "Remove" : "Add"} ${pet.name} ${favourites.includes(pet.id) ? "from" : "to"} favourites`}
-                        aria-pressed={favourites.includes(pet.id)}
-                        onClick={() => onToggleFavourite(pet.id)}
-                      >
-                        {favourites.includes(pet.id) ? <Favorite aria-hidden="true" /> : <FavoriteBorder aria-hidden="true" />}
-                      </button>
+                      <div className="pet-card-indicators">
+                        <button
+                          type="button"
+                          className="pet-favourite-button"
+                          aria-label={`${favourites.includes(pet.id) ? "Remove" : "Add"} ${pet.name} ${favourites.includes(pet.id) ? "from" : "to"} favourites`}
+                          title={favourites.includes(pet.id) ? "Remove from favourites" : "Add to favourites"}
+                          aria-pressed={favourites.includes(pet.id)}
+                          onClick={() => onToggleFavourite(pet.id)}
+                        >
+                          {favourites.includes(pet.id) ? <Favorite aria-hidden="true" /> : <FavoriteBorder aria-hidden="true" />}
+                        </button>
+                        {pet.status === "available" && (
+                          <span className="pet-card-available" role="img" title="Available" aria-label="Available">
+                            <FiCheck size={24} strokeWidth={3} aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
                       <Link
                         to="/pets"
                         onClick={() => onSelectPet(pet.id)}

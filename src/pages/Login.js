@@ -77,7 +77,7 @@ const Login = ({ onLogin }) => {
         </section>
 
         <section className="login-form-section" aria-labelledby="login-heading">
-          <div className="login-brand">PetAdopt <TbPaw aria-hidden="true" /></div>
+          <div className="login-brand">Pawzy <TbPaw aria-hidden="true" /></div>
           <h1 id="login-heading">{isSignup ? "Create Account" : "Welcome Back"}</h1>
           <p className="login-intro">{isSignup ? "Sign up" : "Login"} to continue helping pets find homes</p>
           <TbPaw className="login-form-paw" aria-hidden="true" />
