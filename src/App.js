@@ -32,7 +32,7 @@ const App = () => {
   const [petsMessage, setPetsMessage] = useState("Loading pets...");
   const [user, setUser] = useState(null);
   const [requestedPetId, setRequestedPetId] = useState(null);
-  const [favourites, setFavourites] = useState([]);
+  const [favouritePets, setFavouritePets] = useState([]);
   const [isFavouritesOpen, setIsFavouritesOpen] = useState(false);
 
   const getPets = async () => {
@@ -45,18 +45,56 @@ const App = () => {
     }
   };
 
+  const getFavourites = async () => {
+    try {
+      const response = await axios.get("http://localhost:5001/favourites", {
+        withCredentials: true
+      });
+      setFavouritePets(response.data.map(formatPet));
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not load favourites.");
+    }
+  };
+
   useEffect(() => {
-    if (user) getPets();
+    if (user) {
+      getPets();
+      getFavourites();
+    }
   }, [user]);
 
-  const favouritePets = pets.filter((pet) => favourites.includes(pet.id));
+  const favourites = favouritePets.map((pet) => pet.id);
 
-  const handleToggleFavourite = (id) => {
-    setFavourites((previousFavourites) =>
-      previousFavourites.includes(id)
-        ? previousFavourites.filter((petId) => petId !== id)
-        : [...previousFavourites, id]
-    );
+  const handleRemoveFavourite = async (id) => {
+    try {
+      await axios.delete(`http://localhost:5001/favourites/${id}`, {
+        withCredentials: true
+      });
+      await getFavourites();
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not remove favourite.");
+    }
+  };
+
+  const handleToggleFavourite = async (id) => {
+    if (favourites.includes(id)) {
+      await handleRemoveFavourite(id);
+      return;
+    }
+
+    try {
+      await axios.post("http://localhost:5001/favourites", { pet_id: id }, {
+        withCredentials: true
+      });
+      await getFavourites();
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not add favourite.");
+    }
+  };
+
+  const handlePetsChanged = async () => {
+    await getPets();
+    await getFavourites();
   };
 
   const handlePetRequest = (id) => {
@@ -82,7 +120,7 @@ const App = () => {
     setPets([]);
     setPetsMessage("Loading pets...");
     setRequestedPetId(null);
-    setFavourites([]);
+    setFavouritePets([]);
     setIsFavouritesOpen(false);
   };
 
@@ -112,7 +150,7 @@ const App = () => {
                 <Route path="/pets" element={
                   <Pets
                     user={user}
-                    onPetsChanged={getPets}
+                    onPetsChanged={handlePetsChanged}
                     favourites={favourites}
                     onToggleFavourite={handleToggleFavourite}
                     pets={pets}
@@ -131,7 +169,7 @@ const App = () => {
               isOpen={isFavouritesOpen}
               onOpenChange={setIsFavouritesOpen}
               pets={favouritePets}
-              onRemove={handleToggleFavourite}
+              onRemove={handleRemoveFavourite}
               onSelectPet={handlePetRequest}
             />
           </>
