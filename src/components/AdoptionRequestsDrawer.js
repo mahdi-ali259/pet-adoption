@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiUrl";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Close } from "@mui/icons-material";
@@ -13,7 +14,7 @@ const AdoptionRequestsDrawer = ({ onDrawerChange, onRequestUpdated }) => {
     setIsLoading(true);
     setLoadError("");
     try {
-      const response = await axios.get("http://localhost:5001/adoption-requests", {
+      const response = await axios.get(`${apiUrl}/adoption-requests`, {
         withCredentials: true
       });
       setRequests(response.data);
@@ -73,7 +74,7 @@ const AdoptionRequestsDrawer = ({ onDrawerChange, onRequestUpdated }) => {
     setMessage("");
     try {
       const response = await axios.put(
-        `http://localhost:5001/adoption-requests/${requestId}`,
+        `${apiUrl}/adoption-requests/${requestId}`,
         { status },
         { withCredentials: true }
       );

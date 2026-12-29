@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiUrl";
 import { useState } from "react";
 import axios from "axios";
 import { MailRounded, Phone, LocationPin } from "@mui/icons-material";
@@ -21,7 +22,7 @@ const Contact = () => {
 
     setIsSending(true);
     try {
-      const response = await axios.post("http://localhost:5001/contact", {
+      const response = await axios.post(`${apiUrl}/contact`, {
         full_name: fullName.trim(),
         email: email.trim(),
         subject: subject.trim(),

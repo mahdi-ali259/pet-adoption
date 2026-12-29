@@ -29,7 +29,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:3000`. For demo login, use any valid email and a nonblank sample password.
+Open `http://localhost:3000`. Sign up or log in with an existing account once the backend is running.
 
 Create a production build:
 
@@ -38,6 +38,12 @@ npm run build
 ```
 
 The build is saved in `build/`.
+
+## Deployment setup
+
+- **Railway:** Use `server/` as the service root and run `npm start`. Set `NODE_ENV=production`, `SESSION_SECRET`, and the five database variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` in Railway. The database must already contain the Pawzy schema and seed data. On startup, the session store creates its `sessions` table if needed.
+- **GitHub Pages:** Set the Pages source to GitHub Actions and add a repository variable named `REACT_APP_API_URL` with the public HTTPS API URL. Run the **Deploy Pawzy to GitHub Pages** workflow manually. Pages routes use URLs such as `/pet-adoption/#/pets`.
+- **Uploads:** The original pet photos ship with the backend. Preserve new uploads on a persistent volume for production. If mounting a volume over `server/uploads`, copy the original photos into it so their database references continue to work.
 
 ## UI screenshots
 
@@ -72,7 +78,7 @@ Home page on mobile.
 
 ## Submission
 
-- **Author:** Mahdi Ali — 12231975
+- **Author:** Mahdi Ali
 - **Course:** CSCI426 Advanced Web Programming
 - **Instructor:** Ghadir Khalil
 - **Project:** Individual Phase 1 frontend submission

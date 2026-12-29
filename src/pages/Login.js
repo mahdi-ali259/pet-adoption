@@ -1,8 +1,8 @@
+import { apiUrl } from "../apiUrl";
 import { useState } from "react";
 import axios from "axios";
 import { FiMail, FiLock, FiUser } from "react-icons/fi";
 import { TbPaw } from "react-icons/tb";
-import { FcGoogle } from "react-icons/fc";
 import LoginImage from "../assets/LoginImage.JPG";
 
 const Login = ({ onLogin }) => {
@@ -13,14 +13,11 @@ const Login = ({ onLogin }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [rememberMe, setRememberMe] = useState(false);
-
   const switchForm = () => {
     setIsSignup(!isSignup);
     setFullName("");
     setPassword("");
     setMessage("");
-    setRememberMe(false);
   };
 
   const handleSubmit = async (event) => {
@@ -37,14 +34,14 @@ const Login = ({ onLogin }) => {
     try {
       const credentials = { email: email.trim(), password };
       if (isSignup) {
-        const response = await axios.post("http://localhost:5001/signup",
+        const response = await axios.post(`${apiUrl}/signup`,
           { full_name: fullName.trim(), ...credentials },
           { withCredentials: true }
         );
         switchForm();
         setMessage(response.data.message + " Please log in.");
       } else {
-        const response = await axios.post("http://localhost:5001/login",
+        const response = await axios.post(`${apiUrl}/login`,
           credentials, { withCredentials: true }
         );
         onLogin(response.data.user);
@@ -129,32 +126,10 @@ const Login = ({ onLogin }) => {
               />
             </div>
 
-            {!isSignup && (
-              <div className="login-options">
-                <label className="login-remember">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(event) => setRememberMe(event.target.checked)}
-                  />
-                  Remember me
-                </label>
-                <button type="button" className="login-text-button" onClick={() => alert("Forgot Password is coming soon.")}>
-                  Forgot Password?
-                </button>
-              </div>
-            )}
-
             <button type="submit" className="login-submit" disabled={isSubmitting}>
               {isSignup ? "Sign Up" : "Login"}
             </button>
             <p className="login-message" role="status">{message}</p>
-
-            <div className="login-divider"><span>or</span></div>
-
-            <button type="button" className="login-google" onClick={() => alert("Google login is coming soon.")}>
-              <FcGoogle aria-hidden="true" /> Continue with Google
-            </button>
 
             <p className="login-signup">
               {isSignup ? "Already have an account?" : "Don't have an account?"}{" "}

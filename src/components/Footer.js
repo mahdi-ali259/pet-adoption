@@ -70,34 +70,34 @@ function Footer() {
             <h5>Contact Us</h5>
 
             <div className="contact-item">
-              <a href="/"><LocationPin /></a>
+              <Link to="/"><LocationPin /></Link>
               <strong>Address:</strong>
               <b>Tyre, Lebanon</b>
             </div>
 
             <div className="contact-item">
-              <a href="/"><MailRounded /></a>
+              <Link to="/"><MailRounded /></Link>
               <strong>Email:</strong> <b>info@petadopt.com</b>
             </div>
 
             <div className="contact-item">
-              <a href="/"><Phone /></a>
+              <Link to="/"><Phone /></Link>
               <strong>Phone:</strong> <b>+961 71 095 739</b>
             </div>
 
             <div className="social-icons">
 
-              <a href="/">
+              <Link to="/">
                 <InstagramIcon />
-              </a>
+              </Link>
 
-              <a href="/">
+              <Link to="/">
                 <FacebookIcon />
-              </a>
+              </Link>
 
-              <a href="/">
+              <Link to="/">
                 <LinkedInIcon />
-              </a>
+              </Link>
             
             </div>
 

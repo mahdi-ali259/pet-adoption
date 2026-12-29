@@ -1,3 +1,6 @@
+import { apiUrl } from "../apiUrl";
+import { useState } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
 import { FiCheck } from "react-icons/fi";
@@ -10,7 +13,39 @@ import HomeRehomeAboutImage from "../assets/HomeRehomeAboutImage.webp";
 import HomeContactImage from "../assets/HomeContactImage.webp";
 
 const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavourite }) => {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const featuredPets = pets.slice(0, 3);
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault();
+
+    if (isSending) return;
+    if (!fullName.trim() || !email.trim() || !message.trim()) {
+      alert("Please complete all fields.");
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const response = await axios.post(`${apiUrl}/contact`, {
+        full_name: fullName.trim(),
+        email: email.trim(),
+        message: message.trim()
+      });
+
+      alert(response.data.message);
+      setFullName("");
+      setEmail("");
+      setMessage("");
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not send your message.");
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <div className="home-page">
@@ -219,7 +254,7 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
             </p>
           </div>
 
-              <form className="home-contact-form">
+              <form className="home-contact-form" onSubmit={handleContactSubmit}>
 
                 <div className="mb-3">
                   <label htmlFor="home-contact-name" className="visually-hidden">Your Name</label>
@@ -228,6 +263,8 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
                     type="text"
                     className="form-control"
                     placeholder="Your Name"
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
                   />
                 </div>
 
@@ -238,6 +275,8 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
                     type="email"
                     className="form-control"
                     placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                   />
                 </div>
 
@@ -248,12 +287,15 @@ const Home = ({ pets, petsMessage, onSelectPet, favourites = [], onToggleFavouri
                     className="form-control"
                     rows="4"
                     placeholder="Your Message"
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
                   ></textarea>
                 </div>
 
                 <button
                   type="submit"
                   className="btn btn-main w-100"
+                  disabled={isSending}
                 >
                   Send Message
                 </button>

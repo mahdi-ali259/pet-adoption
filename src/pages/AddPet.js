@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiUrl";
 import { useState } from "react";
 import axios from "axios";
 import { EditNote, AddPhotoAlternate, Pets } from "@mui/icons-material";
@@ -48,12 +49,12 @@ const AddPet = ({ onAddPet, editingPet, onSaved, onCancel }) => {
     try {
       if (isEditing) {
         response = await axios.put(
-          `http://localhost:5001/pets/${editingPet.id}`,
+          `${apiUrl}/pets/${editingPet.id}`,
           formData,
           { withCredentials: true }
         );
       } else {
-        response = await axios.post("http://localhost:5001/pets", formData, {
+        response = await axios.post(`${apiUrl}/pets`, formData, {
           withCredentials: true
         });
       }

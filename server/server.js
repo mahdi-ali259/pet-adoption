@@ -1,26 +1,71 @@
 import express from "express";
 import cors from "cors";
-import db from "./config.js";
+import db, { databaseOptions } from "./config.js";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import session from "express-session";
+import createMySQLStore from "express-mysql-session";
 import { randomBytes } from "node:crypto";
 
 const app = express();
+const isProduction = process.env.NODE_ENV === "production";
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (isProduction && !sessionSecret?.trim()) {
+    throw new Error("SESSION_SECRET is required in production");
+}
+
+if (isProduction) {
+    // Railway's public HTTP edge terminates HTTPS and sets X-Forwarded-Proto.
+    app.set("trust proxy", 1);
+}
+
+const allowedOrigins = [
+    "http://localhost:3000",
+    "https://mahdi-ali259.github.io"
+];
 
 app.use(cors({
-    origin: "http://localhost:3000",
+    origin: allowedOrigins,
     credentials: true
 }));
+
+// Check the origin before any write reaches the session or route handlers.
+app.use((req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+        return next();
+    }
+
+    const origin = req.get("Origin");
+    if ((!origin && isProduction) || (origin && !allowedOrigins.includes(origin))) {
+        return res.status(403).json({ message: "Request origin is not allowed" });
+    }
+
+    next();
+});
+
 app.use(express.json());
 
-// Session configuration
+// Use persistent sessions in production and keep local development unchanged.
+let sessionStore;
+if (isProduction) {
+    const MySQLStore = createMySQLStore(session);
+    sessionStore = new MySQLStore(databaseOptions);
+    await sessionStore.onReady();
+}
+
 app.use(session({
-    secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
+    store: sessionStore,
+    secret: sessionSecret || randomBytes(32).toString("hex"),
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax"
+    }
 }));
 
 const __filename = fileURLToPath(import.meta.url);
@@ -776,6 +821,7 @@ app.use((err, req, res, next) => {
     next();
 });
 
-app.listen(5001, () => {
-    console.log("Server is running on port 5001");
+const port = Number(process.env.PORT ?? 5001);
+app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
 });

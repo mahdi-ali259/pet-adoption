@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiUrl";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { LocationPin } from "@mui/icons-material";
@@ -16,7 +17,7 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
 
   const getPet = async (id, format) => {
     try {
-      const response = await axios.get(`http://localhost:5001/pets/${id}`, {
+      const response = await axios.get(`${apiUrl}/pets/${id}`, {
         withCredentials: true
       });
       setPet(format(response.data));
@@ -46,7 +47,7 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
     setActionMessage("");
     try {
       const response = await axios.post(
-        "http://localhost:5001/adoption-requests",
+        `${apiUrl}/adoption-requests`,
         { pet_id: pet.id },
         { withCredentials: true }
       );
@@ -63,7 +64,7 @@ const PetDetails = ({ selectedPet, formatPet, user, onPetsChanged, onDeleted, on
     setIsDeleting(true);
     setActionMessage("");
     try {
-      const response = await axios.delete(`http://localhost:5001/pets/${pet.id}`, {
+      const response = await axios.delete(`${apiUrl}/pets/${pet.id}`, {
         withCredentials: true
       });
       await onPetsChanged();

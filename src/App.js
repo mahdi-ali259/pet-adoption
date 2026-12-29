@@ -1,6 +1,7 @@
+import { apiUrl } from "./apiUrl";
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -16,7 +17,7 @@ import "./styles/style.css";
 
 const formatPet = (pet) => {
   const image = pet.image_path
-    ? "http://localhost:5001/uploads/" + pet.image_path
+    ? `${apiUrl}/uploads/${pet.image_path}`
     : null;
 
   return {
@@ -38,7 +39,7 @@ const App = () => {
 
   const getPets = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/pets", { withCredentials: true });
+      const response = await axios.get(`${apiUrl}/pets`, { withCredentials: true });
       setPets(response.data.map(formatPet));
       setPetsMessage("");
     } catch (error) {
@@ -48,7 +49,7 @@ const App = () => {
 
   const getFavourites = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/favourites", {
+      const response = await axios.get(`${apiUrl}/favourites`, {
         withCredentials: true
       });
       setFavouritePets(response.data.map(formatPet));
@@ -68,7 +69,7 @@ const App = () => {
 
   const handleRemoveFavourite = async (id) => {
     try {
-      await axios.delete(`http://localhost:5001/favourites/${id}`, {
+      await axios.delete(`${apiUrl}/favourites/${id}`, {
         withCredentials: true
       });
       await getFavourites();
@@ -84,7 +85,7 @@ const App = () => {
     }
 
     try {
-      await axios.post("http://localhost:5001/favourites", { pet_id: id }, {
+      await axios.post(`${apiUrl}/favourites`, { pet_id: id }, {
         withCredentials: true
       });
       await getFavourites();
@@ -108,7 +109,7 @@ const App = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post("http://localhost:5001/logout", {}, { withCredentials: true });
+      await axios.post(`${apiUrl}/logout`, {}, { withCredentials: true });
     } catch (error) {
       // A 401 means the server session has already ended.
       if (error.response?.status !== 401) {
@@ -127,7 +128,7 @@ const App = () => {
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      <BrowserRouter>
+      <HashRouter>
         {user ? (
           <>
             <ScrollToTop />
@@ -185,7 +186,7 @@ const App = () => {
         ) : (
           <Login onLogin={setUser} />
         )}
-      </BrowserRouter>
+      </HashRouter>
     </div>
   );
 };
