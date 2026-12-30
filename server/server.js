@@ -56,16 +56,22 @@ if (isProduction) {
     await sessionStore.onReady();
 }
 
+const sessionCookieName = "connect.sid";
+const sessionCookieOptions = {
+    path: "/",
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    partitioned: isProduction
+};
+
 app.use(session({
+    name: sessionCookieName,
     store: sessionStore,
     secret: sessionSecret || randomBytes(32).toString("hex"),
     resave: false,
     saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? "none" : "lax"
-    }
+    cookie: sessionCookieOptions
 }));
 
 const __filename = fileURLToPath(import.meta.url);
@@ -797,6 +803,7 @@ app.post("/logout", checkLogin, (req, res) => {
             });
         }
 
+        res.clearCookie(sessionCookieName, sessionCookieOptions);
         return res.json({
             message: "Logout successful!"
         });
